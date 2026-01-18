@@ -1,0 +1,124 @@
+mqtt:
+  enabled: false
+
+auth:
+  enabled: false
+
+detectors:
+  amd:
+    type: onnx
+    device: GPU
+
+model:
+  model_type: yolo-generic
+  width: 640
+  height: 640
+  input_tensor: nchw
+  input_pixel_format: rgb
+  input_dtype: float
+  path: /config/model_cache/yolov9-s-640.onnx
+  labelmap_path: /labelmap/coco-80.txt
+
+ffmpeg:
+  #hwaccel_args: preset-vaapi
+  hwaccel_args:
+    - -hwaccel
+    - vaapi
+    - -hwaccel_device
+    - /dev/dri
+    - -hwaccel_output_format
+    - yuv420p
+
+detect:
+  enabled: true
+  fps: 5
+
+cameras:
+  home-entrance:
+    enabled: true
+    ffmpeg:
+      inputs:
+        - path: rtsp://${CAMERA_USERNAME}:${CAMERA_PASSWORD}@192.168.0.50:554/h264Preview_01_main
+          roles:
+            - detect
+    live:
+      streams:
+        Stream 1: home-entrance
+  home-parking:
+    enabled: true
+    ffmpeg:
+      inputs:
+        - path: rtsp://${CAMERA_USERNAME}:${CAMERA_PASSWORD}@192.168.0.171:554/h264Preview_01_main
+          roles:
+            - detect
+    live:
+      streams:
+        Stream 1: home-parking
+  company-entrance:
+    enabled: true
+    ffmpeg:
+      inputs:
+        - path: rtsp://${CAMERA_USERNAME}:${CAMERA_PASSWORD}@192.168.0.105:554/h264Preview_01_main
+          roles:
+            - detect
+    live:
+      streams:
+        Stream 1: company-entrance
+  garage-inside:
+    enabled: true
+    ffmpeg:
+      inputs:
+        - path: rtsp://${CAMERA_USERNAME}:${CAMERA_PASSWORD}@192.168.0.33:554/h264Preview_01_main
+          roles:
+            - detect
+    live:
+      streams:
+        Stream 1: garage-inside
+  binnenplaats:
+    enabled: true
+    ffmpeg:
+      inputs:
+        - path: rtsp://${CAMERA_USERNAME}:${CAMERA_PASSWORD}@192.168.0.95:554/h264Preview_01_main
+          roles:
+            - detect
+    live:
+      streams:
+        Stream 1: binnenplaats
+  hondenhok:
+    enabled: true
+    ffmpeg:
+      inputs:
+        - path: rtsp://${CAMERA_USERNAME}:${CAMERA_PASSWORD}@192.168.0.45:554/h264Preview_01_main
+          roles:
+            - detect
+    live:
+      streams:
+        Stream 1: hondenhok
+  arena:
+    enabled: true
+    ffmpeg:
+      inputs:
+        - path: rtsp://${CAMERA_USERNAME}:${CAMERA_PASSWORD}@192.168.0.141:554/h264Preview_01_main
+          roles:
+            - detect
+    live:
+      streams:
+        Stream 1: arena
+
+version: 0.17-0
+go2rtc:
+  streams:
+    home-entrance:
+      - rtsp://${CAMERA_USERNAME}:${CAMERA_PASSWORD}@192.168.0.50:554/h264Preview_01_main
+    home-parking:
+      - rtsp://${CAMERA_USERNAME}:${CAMERA_PASSWORD}@192.168.0.171:554/h264Preview_01_main
+    company-entrance:
+      - rtsp://${CAMERA_USERNAME}:${CAMERA_PASSWORD}@192.168.0.105:554/h264Preview_01_main
+    garage-inside:
+      - rtsp://${CAMERA_USERNAME}:${CAMERA_PASSWORD}@192.168.0.33:554/h264Preview_01_main
+    binnenplaats:
+      - rtsp://${CAMERA_USERNAME}:${CAMERA_PASSWORD}@192.168.0.95:554/h264Preview_01_main
+    hondenhok:
+      - rtsp://${CAMERA_USERNAME}:${CAMERA_PASSWORD}@192.168.0.45:554/h264Preview_01_main
+    arena:
+      - rtsp://${CAMERA_USERNAME}:${CAMERA_PASSWORD}@192.168.0.141:554/h264Preview_01_main

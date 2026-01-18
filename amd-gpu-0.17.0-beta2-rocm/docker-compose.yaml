@@ -1,0 +1,53 @@
+services:
+  mqtt:
+    container_name: mqtt
+    image: eclipse-mosquitto:2.0
+    command: mosquitto -c /mosquitto-no-auth.conf # enable no-auth mode
+    ports:
+      - "1883:1883"
+    restart: unless-stopped
+    volumes:
+      - ./mosquitto/config:/mosquitto/config
+      - ./mosquitto/data:/mosquitto/data
+      - ./mosquitto/log:/mosquitto/log
+  frigate:
+    container_name: frigate 
+    privileged: true # this may not be necessary for all setups
+    restart: unless-stopped
+    stop_grace_period: 30s # allow enough time to shut down the various services
+    #image: ghcr.io/blakeblackshear/frigate:0.17.0-beta2-rocm
+    image: frigate-debug:latest
+    #build: .
+    shm_size: "2048mb" # update for your cameras based on calculation above
+    devices:
+      - /dev/kfd
+      - /dev/dri
+      - video
+      - render
+      - ssl/_ssl
+    group_add:
+      - video
+    volumes:
+      - /etc/localtime:/etc/localtime:ro
+      - ./config:/config
+      #- ./config/config.yml:/config/config.yml:rw
+      - ./storage:/media/frigate:rw
+      - type: tmpfs # Optional: 1GB of memory, reduces SSD/SD Card wear
+        target: /tmp/cache
+        tmpfs:
+          size: 1000000000
+    ports:
+      - "8971:8971"
+      - "5000:5000" # Internal unauthenticated access. Expose carefully.
+      - "8554:8554" # RTSP feeds
+      - "8555:8555/tcp" # WebRTC over tcp
+      - "8555:8555/udp" # WebRTC over udp
+    environment:
+      FRIGATE_RTSP_PASSWORD: "password"
+      FRIGATE_MQTT_URL: mqtt://mqtt:1883
+      LIBVA_DRIVER_NAME: radeonsi
+      #HSA_OVERRIDE_GFX_VERSION: 11.0.2
+
+    security_opt:
+      - seccomp=unconfined
+      - apparmor=unconfined
